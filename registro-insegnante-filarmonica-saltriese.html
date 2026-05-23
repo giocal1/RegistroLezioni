@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>Filarmonica Saltriese · Registro Lezioni</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #f5f2ec;
+  --bg2: #ede8df;
+  --surface: #ffffff;
+  --border: #d8d0c4;
+  --text: #1c1a16;
+  --text2: #6b6258;
+  --accent: #8b1a1a;
+  --accent2: #c0392b;
+  --accent-light: #f9eded;
+  --gold: #b8860b;
+  --gold-light: #fdf6e3;
+  --success: #2d6a4f;
+  --success-light: #e8f5ee;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(28,26,22,0.10);
+  --shadow-lg: 0 8px 40px rgba(28,26,22,0.18);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--accent);
+  color: white;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(139,26,26,0.3);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.header-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.header-sub {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.header-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.header-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* ── NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  max-width: 600px;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px 12px;
+  cursor: pointer;
+  transition: color 0.2s;
+  color: var(--text2);
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+}
+.nav-item.active { color: var(--accent); }
+.nav-icon { font-size: 1.3rem; margin-bottom: 2px; }
+.nav-label { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ── MAIN CONTENT ── */
+.main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px 16px 90px;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── FORM ELEMENTS ── */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139,26,26,0.1);
+  background: white;
+}
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Fascia toggle */
+.toggle-group {
+  display: flex;
+  gap: 10px;
+}
+.toggle-opt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  transition: all 0.2s;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  box-sizing: border-box;
+}
+.toggle-opt:hover { border-color: var(--text2); }
+.toggle-opt.selected-si {
+  border-color: var(--success);
+  background: var(--success-light);
+  color: var(--success);
+}
+.toggle-opt.selected-no {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.toggle-opt input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Durata pills */
+.pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  padding: 8px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+.pill.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.pill:hover:not(.selected) { border-color: var(--accent); color: var(--accent); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-secondary {
+  background: var(--bg2);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}
+.btn-gold {
+  background: var(--gold);
+  color: white;
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+}
+.btn-gold:hover { background: #9a7209; }
+.btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+.btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.btn-danger:hover { background: #fca5a5; }
+
+/* ── STUDENT LIST ── */
+.student-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.student-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(139,26,26,0.1);
+  transform: translateY(-1px);
+}
+.student-name { font-weight: 600; font-size: 0.98rem; }
+.student-meta { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+.student-badge {
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ── LESSON LIST ── */
+.lesson-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bg2);
+}
+.lesson-item:last-child { border-bottom: none; }
+.lesson-date-badge {
+  background: var(--accent);
+  color: white;
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-align: center;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+.lesson-date-day { font-weight: 700; font-size: 1rem; line-height: 1; }
+.lesson-date-mon { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.lesson-info { flex: 1; }
+.lesson-student { font-weight: 600; font-size: 0.93rem; }
+.lesson-detail { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+.lesson-amount { font-weight: 700; color: var(--success); font-size: 0.93rem; flex-shrink: 0; }
+
+/* ── STAT BOXES ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label { font-size: 0.7rem; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ── PERIOD SELECTOR ── */
+.period-tabs {
+  display: flex;
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+.period-tab {
+  flex: 1;
+  padding: 9px;
+  text-align: center;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  color: var(--text2);
+}
+.period-tab.active {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,26,22,0.5);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: var(--surface);
+  border-radius: 16px 16px 12px 12px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 20px 20px;
+  box-shadow: var(--shadow-lg);
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { flex: 1; }
+
+/* ── SETUP SCREEN ── */
+.setup-hero {
+  text-align: center;
+  padding: 32px 20px 24px;
+}
+.setup-logo {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+.setup-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.setup-sub {
+  color: var(--text2);
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+/* ── NOTA SPESE SCREEN ── */
+.nota-preview {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 12px 0;
+  font-size: 0.82rem;
+}
+.nota-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.78rem;
+}
+.nota-preview th {
+  background: var(--accent);
+  color: white;
+  padding: 6px 8px;
+  text-align: left;
+  font-weight: 600;
+}
+.nota-preview td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--bg2);
+}
+.nota-preview tr:last-child td { border-bottom: none; }
+.nota-preview .total-row td {
+  font-weight: 700;
+  background: var(--gold-light);
+  border-top: 2px solid var(--gold);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text2);
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.empty-text { font-size: 0.9rem; line-height: 1.5; }
+
+/* ── ALERT ── */
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+.alert-warn { background: var(--gold-light); border: 1px solid #fde68a; color: #92400e; }
+.alert-success { background: var(--success-light); border: 1px solid #86efac; color: var(--success); }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 20px 0 10px;
+  font-style: italic;
+}
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: 76px;
+  right: 16px;
+  width: 56px;
+  height: 56px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(139,26,26,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  transition: transform 0.2s, background 0.2s;
+}
+.fab:hover { background: var(--accent2); transform: scale(1.08); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--bg2); margin: 14px 0; }
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: white; }
+  .app-header, .bottom-nav, .fab, .btn, .no-print { display: none !important; }
+  .main { padding: 0; }
+  .print-only { display: block !important; }
+  .print-doc {
+    font-family: Georgia, serif;
+    color: black;
+  }
+}
+.print-only { display: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 400px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-box:last-child { grid-column: span 2; }
+}
+
+/* ── DATALIST CUSTOM ── */
+datalist { display: none; }
+
+/* search/filter */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.search-bar .form-input { margin: 0; flex: 1; }
+
+/* tipo lezione chip */
+.tipo-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.tipo-strumento { background: #eff6ff; color: #1e40af; }
+.tipo-teoria { background: #fefce8; color: #854d0e; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <div class="header-title">🎼 Registro Lezioni</div>
+      <div class="header-sub" id="headerSub">Filarmonica Saltriese</div>
+    </div>
+    <button class="header-btn" onclick="showScreen('impostazioni')">⚙ Profilo</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════ NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" data-screen="home" onclick="navTo('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" data-screen="lezioni" onclick="navTo('lezioni')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Registro</span>
+  </button>
+  <button class="nav-item" data-screen="notaspese" onclick="navTo('notaspese')">
+    <span class="nav-icon">📄</span>
+    <span class="nav-label">Nota Spese</span>
+  </button>
+  <button class="nav-item" data-screen="allievi" onclick="navTo('allievi')">
+    <span class="nav-icon">👥</span>
+    <span class="nav-label">Allievi</span>
+  </button>
+</nav>
+
+<main class="main">
+
+<!-- ═══════════════════════════════════════════════ SCREEN: SETUP -->
+<div class="screen active" id="screen-setup">
+  <div class="setup-hero">
+    <div class="setup-logo">🎺</div>
+    <div class="setup-title">Filarmonica Saltriese</div>
+    <div class="setup-sub">Registro lezioni — primo accesso<br>Inserisci i tuoi dati come insegnante</div>
+  </div>
+  <div class="card">
+    <div class="card-title">👤 Dati Insegnante</div>
+    <div class="form-group">
+      <label class="form-label">Nome e Cognome *</label>
+      <input class="form-input" id="setup-nome" type="text" placeholder="es. Mario Rossi" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Codice Fiscale *</label>
+      <input class="form-input" id="setup-cf" type="text" placeholder="es. RSSMRA80A01H501Z" maxlength="16" style="text-transform:uppercase" autocomplete="off">
+      <div class="form-hint">Richiesto per la nota spese (adempimento fiscale terzo settore)</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nato/a a *</label>
+      <input class="form-input" id="setup-nato" type="text" placeholder="es. Varese" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data di nascita *</label>
+      <input class="form-input" id="setup-datanascita" type="date" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Residente a *</label>
+      <input class="form-input" id="setup-residenza" type="text" placeholder="es. Varese, Via Gradisca 18" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fascia Esente (prestazioni occasionali &lt; 10.000 €/anno)</label>
+      <div class="toggle-group">
+        <label class="toggle-opt" id="opt-si">
+          <input type="radio" name="fascia" value="si"> ✅ Sì, sono esente
+        </label>
+        <label class="toggle-opt" id="opt-no">
+          <input type="radio" name="fascia" value="no"> ❌ No, non esente
+        </label>
+      </div>
+      <div class="form-hint">Se i tuoi compensi annui da prestazioni occasionali non superano 10.000 €, sei in fascia esente (nessuna ritenuta d'acconto).</div>
+    </div>
+    <button class="btn btn-primary" onclick="saveSetup()">💾 Salva e inizia</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SCREEN: HOME -->
+<div class="screen" id="screen-home">
+  <div id="home-stats" class="stats-row"></div>
+
+  <div class="card" style="background: linear-gradient(135deg, var(--accent) 0%, #c0392b 100%); color: white; border: none; cursor: pointer;" onclick="openNuovaLezione()">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <span style="font-size:2.2rem">➕</span>
+      <div>
+        <div style="font-family: var(--font-display); font-size:1.1rem; font-weight:700">Nuova Lezione</div>
+        <div style="opacity:0.8; font-size:0.82rem; margin-top:3px">Registra una lezione effettuata oggi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Ultime lezioni</div>
+  <div id="home-recent"></div>
+
+  <div class="section-title" style="margin-top:24px">Allievi attivi</div>
+  <div id="home-students"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SCREEN: REGISTRO LEZIONI -->
+<div class="screen" id="screen-lezioni">
+  <div class="period-tabs" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+    <button class="period-tab active" id="tab-tutto" onclick="filterLezioni('tutto')">Tutto</button>
+    <button class="period-tab" id="tab-s1" onclick="filterLezioni('s1')">1° Periodo</button>
+    <button class="period-tab" id="tab-s2" onclick="filterLezioni('s2')">2° Periodo</button>
+    <button class="btn btn-secondary btn-sm" style="margin-left:auto" onclick="stampaRegistro()">🖨 Stampa registro</button>
+  </div>
+  <div id="filter-allievi-bar" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 0"></div>
+  <div id="stats-periodo" class="stats-row"></div>
+  <div id="lezioni-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SCREEN: NOTA SPESE -->
+<div class="screen" id="screen-notaspese">
+  <div class="card">
+    <div class="card-title">📄 Genera Nota Spese</div>
+    <div class="alert alert-info">
+      <span>ℹ</span>
+      <span>La nota spese viene generata per periodo. Potrai stamparla, firmarla e inviarla alla scuola. Verrà anche esportato un file JSON per la segreteria.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Anno scolastico</label>
+      <input class="form-input" id="nota-anno" type="text" placeholder="es. 2024/2025">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Periodo</label>
+        <button class="period-tab active" id="nota-tab-s1" onclick="selectNotaSemestre('s1')">1° Periodo</button>
+        <button class="period-tab" id="nota-tab-s2" onclick="selectNotaSemestre('s2')">2° Periodo</button>
+      </div>
+    </div>
+    <button class="btn btn-secondary" style="width:100%; margin-bottom:10px" onclick="previewNota()">👁 Anteprima nota spese</button>
+    <div id="nota-preview-container"></div>
+    <div id="nota-actions" style="display:none">
+      <button class="btn btn-primary" style="margin-bottom:8px" onclick="stampaNota()">🖨 Stampa / Salva PDF</button>
+      <button class="btn btn-gold" onclick="esportaJSON()">📦 Esporta JSON per la scuola</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SCREEN: ALLIEVI -->
+<div class="screen" id="screen-allievi">
+  <div class="card">
+    <div class="card-title">👥 I tuoi Allievi</div>
+    <button class="btn btn-primary" style="margin-bottom:14px" onclick="openNuovoAllievo()">➕ Nuovo Allievo</button>
+    <div id="allievi-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SCREEN: IMPOSTAZIONI -->
+<div class="screen" id="screen-impostazioni">
+  <div class="card">
+    <div class="card-title">⚙ Profilo Insegnante</div>
+    <div class="form-group">
+      <label class="form-label">Nome e Cognome</label>
+      <input class="form-input" id="imp-nome" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Codice Fiscale</label>
+      <input class="form-input" id="imp-cf" type="text" maxlength="16" style="text-transform:uppercase">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nato/a a</label>
+      <input class="form-input" id="imp-nato" type="text" placeholder="es. Varese" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data di nascita</label>
+      <input class="form-input" id="imp-datanascita" type="date" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Residente a</label>
+      <input class="form-input" id="imp-residenza" type="text" placeholder="es. Varese, Via Gradisca 18" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fascia Esente (&lt; 10.000 €/anno prestazioni occasionali)</label>
+      <div class="toggle-group">
+        <label class="toggle-opt" id="imp-opt-si">
+          <input type="radio" name="imp-fascia" value="si"> ✅ Sì, esente
+        </label>
+        <label class="toggle-opt" id="imp-opt-no">
+          <input type="radio" name="imp-fascia" value="no"> ❌ No, non esente
+        </label>
+      </div>
+      <div class="form-hint">Aggiorna se la tua situazione cambia nel corso dell'anno.</div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-primary" onclick="saveImpostazioni()">💾 Salva modifiche</button>
+  </div>
+  <div class="card" style="border-color:#fca5a5; background:#fff5f5">
+    <div class="card-title" style="color:#991b1b">⚠ Zona Dati</div>
+    <p style="font-size:0.85rem; color:var(--text2); margin-bottom:14px">Esporta un backup completo di tutti i dati o reimporta da un backup precedente.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="esportaBackup()">💾 Backup dati</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">📂 Importa backup</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importaBackup(event)">
+    <div class="divider"></div>
+    <button class="btn btn-danger btn-sm" onclick="resetDati()">🗑 Cancella tutti i dati</button>
+  </div>
+</div>
+
+  <div style="text-align:center;padding:16px 0 8px;font-size:0.72rem;color:var(--text2);border-top:1px solid var(--border);margin-top:24px">
+    © G. Calabria 2026 · Made with <a href="https://claude.ai" target="_blank" style="color:var(--text2);text-decoration:none;opacity:0.7">Claude</a>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════════════════════ MODAL: NUOVA LEZIONE -->
+<div class="modal-overlay hidden" id="modal-lezione">
+  <div class="modal">
+    <div class="modal-title">📝 Registra Lezione</div>
+    <input type="hidden" id="edit-lezione-id">
+
+    <div class="form-group" id="group-allievo-singolo">
+      <label class="form-label">Allievo *</label>
+      <select class="form-select" id="lezione-allievo">
+        <option value="">-- Seleziona allievo --</option>
+      </select>
+    </div>
+    <div class="form-group" id="group-allievi-collettiva" style="display:none">
+      <label class="form-label">Allievi presenti (lezione collettiva)</label>
+      <div class="form-hint" style="margin-bottom:8px">Seleziona chi era presente. Il compenso è sulla durata della lezione, indipendentemente dalle presenze.</div>
+      <div id="checklist-allievi" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;padding:4px 0"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo di lezione</label>
+      <div class="pill-group" id="tipo-group">
+        <div class="pill selected" data-val="strumento" onclick="selectTipo('strumento')">🎵 Strumento</div>
+        <div class="pill" data-val="collettiva" onclick="selectTipo('collettiva')">👥 Lezione Collettiva</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data lezione *</label>
+      <input class="form-input" id="lezione-data" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Durata *</label>
+      <div class="pill-group" id="durata-group">
+        <div class="pill" data-val="30" onclick="selectDurata(30)">30 min<br><small>€ 10,00</small></div>
+        <div class="pill selected" data-val="45" onclick="selectDurata(45)">45 min<br><small>€ 15,00</small></div>
+        <div class="pill" data-val="60" onclick="selectDurata(60)">60 min<br><small>€ 20,00</small></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Periodo</label>
+      <select class="form-select" id="lezione-semestre">
+        <option value="s1">1° Periodo</option>
+        <option value="s2">2° Periodo</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note (opzionale)</label>
+      <textarea class="form-textarea" id="lezione-note" placeholder="Brani studiati, osservazioni…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-lezione')">Annulla</button>
+      <button class="btn btn-primary" onclick="saveLezione()">💾 Salva Lezione</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ MODAL: NUOVO ALLIEVO -->
+<div class="modal-overlay hidden" id="modal-allievo">
+  <div class="modal">
+    <div class="modal-title">👤 Allievo</div>
+    <input type="hidden" id="edit-allievo-id">
+    <div class="form-group">
+      <label class="form-label">Nome e Cognome *</label>
+      <input class="form-input" id="allievo-nome" type="text" placeholder="es. Luca Bianchi" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Strumento</label>
+      <input class="form-input" id="allievo-strumento" type="text" placeholder="es. Clarinetto, Tromba, Percussioni…" list="strumenti-list">
+      <datalist id="strumenti-list">
+        <option value="Clarinetto"><option value="Flauto"><option value="Sassofono">
+        <option value="Tromba"><option value="Trombone"><option value="Euphonium">
+        <option value="Tuba"><option value="Corno"><option value="Percussioni">
+        <option value="Oboe"><option value="Fagotto"><option value="Contrabbasso">
+        <option value="Teoria e Solfeggio">
+      </datalist>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-allievo')">Annulla</button>
+      <button class="btn btn-primary" onclick="saveAllievo()">💾 Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PRINT DOCUMENT -->
+<div class="print-only" id="print-doc"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════════════════════════
+const DB = {
+  get teacher() { return JSON.parse(localStorage.getItem('fs_teacher') || 'null'); },
+  set teacher(v) { localStorage.setItem('fs_teacher', JSON.stringify(v)); },
+  get students() { return JSON.parse(localStorage.getItem('fs_students') || '[]'); },
+  set students(v) { localStorage.setItem('fs_students', JSON.stringify(v)); },
+  get lessons() { return JSON.parse(localStorage.getItem('fs_lessons') || '[]'); },
+  set lessons(v) { localStorage.setItem('fs_lessons', JSON.stringify(v)); },
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function compenso(min) {
+  return min === 30 ? 10 : min === 45 ? 15 : 20;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ROUTING
+// ══════════════════════════════════════════════════════════════
+let currentScreen = 'home';
+let notaSemestre = 's1';
+let filterPeriod = 'tutto';
+let _selectedAllievi = new Set();
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function periodoLabel(s) {
+  return s === 's1' ? '1° Periodo' : s === 's2' ? '2° Periodo' : '—';
+}
+
+function showScreen(id, skipNav) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  currentScreen = id;
+  if (!skipNav) {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('active', n.dataset.screen === id);
+    });
+  }
+  // Refresh content
+  if (id === 'home') renderHome();
+  if (id === 'lezioni') { buildAllieviFilter(); renderLezioni(); }
+  if (id === 'allievi') renderAllievi();
+  if (id === 'impostazioni') loadImpostazioni();
+}
+
+function navTo(id) { showScreen(id); }
+
+// ══════════════════════════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════════════════════════
+let _setupFascia = null;
+let _impFascia = null;
+
+function setFascia(prefix, val) {
+  if (prefix === 'setup') {
+    _setupFascia = val;
+    document.getElementById('opt-si').className = 'toggle-opt' + (val === 'si' ? ' selected-si' : '');
+    document.getElementById('opt-no').className = 'toggle-opt' + (val === 'no' ? ' selected-no' : '');
+  } else {
+    _impFascia = val;
+    document.getElementById('imp-opt-si').className = 'toggle-opt' + (val === 'si' ? ' selected-si' : '');
+    document.getElementById('imp-opt-no').className = 'toggle-opt' + (val === 'no' ? ' selected-no' : '');
+  }
+}
+
+function initSetupFascia() { /* no-op, kept for compatibility */ }
+
+// Fascia toggle listeners (bound after DOM + JS ready)
+document.getElementById('opt-si').addEventListener('click', () => setFascia('setup', 'si'));
+document.getElementById('opt-no').addEventListener('click', () => setFascia('setup', 'no'));
+document.getElementById('imp-opt-si').addEventListener('click', () => setFascia('imp', 'si'));
+document.getElementById('imp-opt-no').addEventListener('click', () => setFascia('imp', 'no'));
+
+function saveSetup() {
+  const nome = document.getElementById('setup-nome').value.trim();
+  const cf = document.getElementById('setup-cf').value.trim().toUpperCase();
+  const nato = document.getElementById('setup-nato').value.trim();
+  const dataNascita = document.getElementById('setup-datanascita').value;
+  const residenza = document.getElementById('setup-residenza').value.trim();
+  if (!nome) { alert('Inserisci il tuo nome e cognome.'); return; }
+  if (_setupFascia === null) { alert('Indica la tua fascia esente.'); return; }
+  DB.teacher = { nome, cf, nato, dataNascita, residenza, fasciaEsente: _setupFascia === 'si' };
+  updateHeaderName();
+  showScreen('home');
+}
+
+function saveImpostazioni() {
+  const nome = document.getElementById('imp-nome').value.trim();
+  const cf = document.getElementById('imp-cf').value.trim().toUpperCase();
+  const nato = document.getElementById('imp-nato').value.trim();
+  const dataNascita = document.getElementById('imp-datanascita').value;
+  const residenza = document.getElementById('imp-residenza').value.trim();
+  if (!nome) { alert('Inserisci il nome.'); return; }
+  if (_impFascia === null) { alert('Indica la fascia esente.'); return; }
+  DB.teacher = { nome, cf, nato, dataNascita, residenza, fasciaEsente: _impFascia === 'si' };
+  updateHeaderName();
+  alert('✅ Dati salvati!');
+  navTo('home');
+}
+
+function loadImpostazioni() {
+  const t = DB.teacher;
+  if (!t) return;
+  document.getElementById('imp-nome').value = t.nome || '';
+  document.getElementById('imp-cf').value = t.cf || '';
+  document.getElementById('imp-nato').value = t.nato || '';
+  document.getElementById('imp-datanascita').value = t.dataNascita || '';
+  document.getElementById('imp-residenza').value = t.residenza || '';
+  setFascia('imp', t.fasciaEsente ? 'si' : 'no');
+}
+
+function updateHeaderName() {
+  const t = DB.teacher;
+  if (t) document.getElementById('headerSub').textContent = t.nome;
+}
+
+// ══════════════════════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════════════════════
+function renderHome() {
+  const lessons = DB.lessons;
+  const students = DB.students;
+  const tot = lessons.reduce((s, l) => s + compenso(l.durata), 0);
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const totMese = lessons.filter(l => l.data.startsWith(thisMonth)).reduce((s,l) => s + compenso(l.durata), 0);
+  document.getElementById('home-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-value">${lessons.length}</div><div class="stat-label">Lezioni totali</div></div>
+    <div class="stat-box"><div class="stat-value">${students.length}</div><div class="stat-label">Allievi</div></div>
+    <div class="stat-box"><div class="stat-value">€ ${totMese}</div><div class="stat-label">Questo mese</div></div>
+  `;
+  // Recent lessons
+  const recent = [...lessons].sort((a,b) => b.data.localeCompare(a.data)).slice(0,4);
+  const recDiv = document.getElementById('home-recent');
+  if (!recent.length) {
+    recDiv.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Nessuna lezione registrata.<br>Usa il pulsante rosso per iniziare.</div></div>`;
+  } else {
+    recDiv.innerHTML = '<div class="card" style="padding:14px 16px">' + recent.map(l => lessonItemHTML(l)).join('') + '</div>';
+  }
+  // Students
+  const stDiv = document.getElementById('home-students');
+  if (!students.length) {
+    stDiv.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">Nessun allievo aggiunto.<br>Vai su <b>Allievi</b> per aggiungerne uno.</div></div>`;
+  } else {
+    stDiv.innerHTML = students.slice(0,5).map(s => {
+      const n = lessons.filter(l => l.studentId === s.id).length;
+      return `<div class="student-card" onclick="openNuovaLezionePerAllievo('${s.id}')">
+        <div><div class="student-name">${esc(s.nome)}</div><div class="student-meta">${esc(s.strumento||'—')}</div></div>
+        <div class="student-badge">${n} lez.</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function lessonItemHTML(l) {
+  const s = DB.students.find(x => x.id === l.studentId);
+  const d = new Date(l.data + 'T12:00:00');
+  const day = d.getDate();
+  const mon = d.toLocaleDateString('it', {month:'short'});
+  const isCollettiva = l.tipo === 'collettiva';
+  const tipo = isCollettiva
+    ? '<span class="tipo-chip tipo-teoria">Collettiva</span>'
+    : '<span class="tipo-chip tipo-strumento">Strumento</span>';
+  let nomeDisplay;
+  if (isCollettiva) {
+    const np = (l.presenti||[]).length;
+    nomeDisplay = np ? `${np} allievi presenti` : 'Lezione collettiva';
+  } else {
+    nomeDisplay = s?.nome || 'N/D';
+  }
+  return `<div class="lesson-item">
+    <div class="lesson-date-badge"><div class="lesson-date-day">${day}</div><div class="lesson-date-mon">${mon}</div></div>
+    <div class="lesson-info">
+      <div class="lesson-student">${esc(nomeDisplay)}</div>
+      <div class="lesson-detail">${tipo} · ${l.durata} min${l.note ? ' · '+esc(l.note.slice(0,30)) : ''}</div>
+    </div>
+    <div class="lesson-amount">€ ${compenso(l.durata)}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// LEZIONI
+// ══════════════════════════════════════════════════════════════
+function filterLezioni(period) {
+  filterPeriod = period;
+  document.querySelectorAll('.period-tab[id^="tab-"]').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + period).classList.add('active');
+  renderLezioni();
+}
+
+function buildAllieviFilter() {
+  const bar = document.getElementById('filter-allievi-bar');
+  if (!bar) return;
+  const students = DB.students;
+  if (!students.length) { bar.innerHTML = ''; return; }
+  bar.innerHTML = `<span style="font-size:0.78rem;color:var(--text2);align-self:center;margin-right:2px">Filtra:</span>` +
+    students.map(s => `<button class="tipo-chip" id="fchip-${s.id}" style="cursor:pointer;border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);padding:4px 10px;border-radius:20px;font-size:0.78rem" onclick="toggleAllieviChip('${s.id}')">${esc(s.nome)}</button>`).join('') +
+    `<button class="tipo-chip" style="cursor:pointer;border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);padding:4px 10px;border-radius:20px;font-size:0.78rem" onclick="clearAllieviChips()">✕ tutti</button>`;
+}
+
+function toggleAllieviChip(id) {
+  if (!_selectedAllievi) _selectedAllievi = new Set();
+  if (_selectedAllievi.has(id)) { _selectedAllievi.delete(id); } else { _selectedAllievi.add(id); }
+  document.querySelectorAll('[id^="fchip-"]').forEach(el => {
+    const sid = el.id.replace('fchip-','');
+    el.style.background = _selectedAllievi.has(sid) ? 'var(--accent)' : 'var(--bg2)';
+    el.style.color = _selectedAllievi.has(sid) ? 'white' : 'var(--text2)';
+    el.style.borderColor = _selectedAllievi.has(sid) ? 'var(--accent)' : 'var(--border)';
+  });
+  renderLezioni();
+}
+
+function clearAllieviChips() {
+  _selectedAllievi = new Set();
+  document.querySelectorAll('[id^="fchip-"]').forEach(el => {
+    el.style.background = 'var(--bg2)'; el.style.color = 'var(--text2)'; el.style.borderColor = 'var(--border)';
+  });
+  renderLezioni();
+}
+
+function renderLezioni() {
+  let lessons = [...DB.lessons];
+  if (filterPeriod !== 'tutto') lessons = lessons.filter(l => l.semestre === filterPeriod);
+  if (_selectedAllievi && _selectedAllievi.size > 0) {
+    lessons = lessons.filter(l => {
+      if (l.tipo === 'collettiva') return (l.presenti||[]).some(pid => _selectedAllievi.has(pid));
+      return _selectedAllievi.has(l.studentId);
+    });
+  }
+  lessons.sort((a,b) => b.data.localeCompare(a.data));
+  const tot = lessons.reduce((s,l) => s + compenso(l.durata), 0);
+  const cont = document.getElementById('stats-periodo');
+  if (cont) cont.innerHTML = `
+    <div class="stat-box"><div class="stat-value">${lessons.length}</div><div class="stat-label">Lezioni</div></div>
+    <div class="stat-box"><div class="stat-value">${lessons.reduce((s,l)=>s+l.durata,0)/60|0}h ${lessons.reduce((s,l)=>s+l.durata,0)%60}m</div><div class="stat-label">Ore totali</div></div>
+    <div class="stat-box"><div class="stat-value">€ ${tot}</div><div class="stat-label">Totale</div></div>
+  `;
+  const listDiv = document.getElementById('lezioni-list');
+  if (!lessons.length) {
+    listDiv.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Nessuna lezione nel periodo selezionato.</div></div>`;
+    return;
+  }
+  listDiv.innerHTML = `<div class="card" style="padding:14px 16px">` +
+    lessons.map(l => {
+      const s = DB.students.find(x => x.id === l.studentId);
+      const d = new Date(l.data + 'T12:00:00');
+      const day = d.getDate(); const mon = d.toLocaleDateString('it',{month:'short'});
+      const isCollettiva = l.tipo === 'collettiva';
+      const tipo = isCollettiva
+        ? '<span class="tipo-chip tipo-teoria">Collettiva</span>'
+        : '<span class="tipo-chip tipo-strumento">Strumento</span>';
+      let nomeDisplay, presentiDetail = '';
+      if (isCollettiva) {
+        const presentiNomi = (l.presenti||[]).map(pid => DB.students.find(x=>x.id===pid)?.nome).filter(Boolean);
+        nomeDisplay = presentiNomi.length ? `${presentiNomi.length} presenti` : 'Lezione collettiva';
+        if (presentiNomi.length) presentiDetail = `<div class="lesson-detail" style="margin-top:2px">👥 ${presentiNomi.map(esc).join(', ')}</div>`;
+      } else {
+        nomeDisplay = s?.nome || 'N/D';
+      }
+      return `<div class="lesson-item">
+        <div class="lesson-date-badge"><div class="lesson-date-day">${day}</div><div class="lesson-date-mon">${mon}</div></div>
+        <div class="lesson-info">
+          <div class="lesson-student">${esc(nomeDisplay)}</div>
+          <div class="lesson-detail">${tipo} · ${l.durata} min · <span style="font-size:0.78rem;background:${l.semestre==='s1'?'#e8f0fe':'#fdf6e3'};color:${l.semestre==='s1'?'#1a56db':'#92600a'};padding:1px 6px;border-radius:8px">${periodoLabel(l.semestre)}</span></div>
+          ${presentiDetail}
+          ${l.note ? `<div class="lesson-detail" style="margin-top:3px;font-style:italic">${esc(l.note.slice(0,60))}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div class="lesson-amount">€ ${compenso(l.durata)}</div>
+          <button class="btn btn-danger btn-sm" onclick="deleteLezione('${l.id}')">🗑</button>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+}
+
+function stampaRegistro() {
+  const t = DB.teacher;
+  let lessons = [...DB.lessons];
+  if (filterPeriod !== 'tutto') lessons = lessons.filter(l => l.semestre === filterPeriod);
+  if (_selectedAllievi && _selectedAllievi.size > 0) {
+    lessons = lessons.filter(l => {
+      if (l.tipo === 'collettiva') return (l.presenti||[]).some(pid => _selectedAllievi.has(pid));
+      return _selectedAllievi.has(l.studentId);
+    });
+  }
+  lessons.sort((a,b) => a.data.localeCompare(b.data));
+  const periodoLabel = filterPeriod === 's1' ? '1° Periodo' : filterPeriod === 's2' ? '2° Periodo' : 'Tutti i periodi';
+  const rows = lessons.map((l, i) => {
+    const isCollettiva = l.tipo === 'collettiva';
+    let alleviCell;
+    if (isCollettiva) {
+      const presentiNomi = (l.presenti||[]).map(pid => DB.students.find(x=>x.id===pid)?.nome).filter(Boolean);
+      alleviCell = presentiNomi.length ? presentiNomi.join(', ') : 'Lezione collettiva';
+    } else {
+      const s = DB.students.find(x => x.id === l.studentId);
+      alleviCell = s?.nome || 'N/D';
+    }
+    const tipoLabel = isCollettiva ? 'Collettiva' : 'Strumento';
+    return `<tr><td>${i+1}</td><td>${formatDate(l.data)}</td><td>${esc(alleviCell)}</td><td>${tipoLabel}</td><td>${l.durata} min</td>${l.note ? `<td>${esc(l.note)}</td>` : '<td>—</td>'}</tr>`;
+  }).join('');
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8">
+    <title>Registro Lezioni - ${esc(t?.nome||'')} - ${periodoLabel}</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #1c1a16; margin: 28px; font-size: 11px; }
+      h1 { font-size: 1.2rem; color: #8b1a1a; margin: 0 0 2px; }
+      .sub { color: #666; font-size: 0.85rem; margin-bottom: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th { background: #8b1a1a; color: white; padding: 6px 8px; text-align: left; }
+      td { padding: 5px 8px; border-bottom: 1px solid #eee; }
+      tr:nth-child(even) td { background: #faf8f5; }
+      .footer { margin-top: 12px; font-size: 9px; color: #999; border-top: 1px solid #ddd; padding-top: 6px; }
+      @media print { @page { margin: 1.5cm; } }
+    </style></head><body>
+    <h1>Registro Lezioni — ${esc(t?.nome||'')}</h1>
+    <div class="sub">${periodoLabel} · ${lessons.length} lezioni · ${lessons.reduce((s,l)=>s+l.durata,0)} min totali</div>
+    <table>
+      <thead><tr><th>N°</th><th>Data</th><th>Allievo/i</th><th>Tipo</th><th>Durata</th><th>Note</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="footer">Registro Lezioni Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude</div>
+  </body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 600);
+}
+
+function deleteLezione(id) {
+  if (!confirm('Eliminare questa lezione?')) return;
+  DB.lessons = DB.lessons.filter(l => l.id !== id);
+  renderLezioni();
+  renderHome();
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALLIEVI
+// ══════════════════════════════════════════════════════════════
+function renderAllievi() {
+  const students = DB.students;
+  const listDiv = document.getElementById('allievi-list');
+  if (!students.length) {
+    listDiv.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">Nessun allievo aggiunto ancora.</div></div>`;
+    return;
+  }
+  listDiv.innerHTML = students.map(s => {
+    const n = DB.lessons.filter(l => l.studentId === s.id).length;
+    const tot = DB.lessons.filter(l => l.studentId === s.id).reduce((sum,l) => sum + compenso(l.durata), 0);
+    return `<div class="student-card" style="cursor:default">
+      <div>
+        <div class="student-name">${esc(s.nome)}</div>
+        <div class="student-meta">${esc(s.strumento||'—')} · ${n} lezioni · € ${tot}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="editAllievo('${s.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAllievo('${s.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNuovoAllievo() {
+  document.getElementById('edit-allievo-id').value = '';
+  document.getElementById('allievo-nome').value = '';
+  document.getElementById('allievo-strumento').value = '';
+  openModal('modal-allievo');
+}
+
+function editAllievo(id) {
+  const s = DB.students.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('edit-allievo-id').value = id;
+  document.getElementById('allievo-nome').value = s.nome;
+  document.getElementById('allievo-strumento').value = s.strumento || '';
+  openModal('modal-allievo');
+}
+
+function saveAllievo() {
+  const nome = document.getElementById('allievo-nome').value.trim();
+  if (!nome) { alert('Inserisci il nome dell\'allievo.'); return; }
+  const strumento = document.getElementById('allievo-strumento').value.trim();
+  const id = document.getElementById('edit-allievo-id').value;
+  const students = DB.students;
+  if (id) {
+    const i = students.findIndex(s => s.id === id);
+    if (i >= 0) students[i] = { ...students[i], nome, strumento };
+  } else {
+    students.push({ id: uid(), nome, strumento });
+  }
+  DB.students = students;
+  closeModal('modal-allievo');
+  renderAllievi();
+  renderHome();
+}
+
+function deleteAllievo(id) {
+  const has = DB.lessons.some(l => l.studentId === id);
+  if (has && !confirm('Questo allievo ha lezioni registrate. Eliminando l\'allievo, le lezioni resteranno ma risulteranno senza nome. Continuare?')) return;
+  if (!has && !confirm('Eliminare questo allievo?')) return;
+  DB.students = DB.students.filter(s => s.id !== id);
+  renderAllievi();
+  renderHome();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODALE LEZIONE
+// ══════════════════════════════════════════════════════════════
+let _tipoSelected = 'strumento';
+let _durataSelected = 45;
+
+function openNuovaLezione() {
+  populateStudentSelect();
+  document.getElementById('edit-lezione-id').value = '';
+  document.getElementById('lezione-data').value = new Date().toISOString().slice(0,10);
+  document.getElementById('lezione-note').value = '';
+  selectTipo('strumento');
+  selectDurata(45);
+  setSemestreAuto();
+  openModal('modal-lezione');
+}
+
+function openNuovaLezionePerAllievo(studentId) {
+  openNuovaLezione();
+  document.getElementById('lezione-allievo').value = studentId;
+}
+
+function setSemestreAuto() {
+  const m = new Date().getMonth() + 1; // 1-12
+  const sem = (m >= 9 || m <= 1) ? 's1' : 's2';
+  document.getElementById('lezione-semestre').value = sem;
+}
+
+function populateStudentSelect() {
+  const sel = document.getElementById('lezione-allievo');
+  const students = DB.students;
+  sel.innerHTML = '<option value="">-- Seleziona allievo --</option>' +
+    students.map(s => `<option value="${s.id}">${esc(s.nome)}${s.strumento ? ' ('+esc(s.strumento)+')' : ''}</option>`).join('');
+}
+
+function selectTipo(val) {
+  _tipoSelected = val;
+  document.querySelectorAll('#tipo-group .pill').forEach(p => {
+    p.classList.toggle('selected', p.dataset.val === val);
+  });
+  const isCollettiva = val === 'collettiva';
+  document.getElementById('group-allievo-singolo').style.display = isCollettiva ? 'none' : '';
+  document.getElementById('group-allievi-collettiva').style.display = isCollettiva ? '' : 'none';
+  if (isCollettiva) renderChecklistAllievi();
+}
+
+function renderChecklistAllievi(selectedIds) {
+  const students = DB.students;
+  const container = document.getElementById('checklist-allievi');
+  if (!students.length) {
+    container.innerHTML = `<div style="color:var(--text2);font-size:0.85rem">Nessun allievo aggiunto. Vai su Allievi per aggiungerne.</div>`;
+    return;
+  }
+  container.innerHTML = students.map(s => {
+    const checked = selectedIds && selectedIds.includes(s.id) ? 'checked' : '';
+    return `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg);font-size:0.9rem;transition:all 0.15s" 
+        onmousedown="this.style.background='var(--accent-light)'" onmouseup="this.style.background=''" onmouseleave="this.style.background=''">
+      <input type="checkbox" value="${s.id}" ${checked} style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
+      <span><b>${esc(s.nome)}</b>${s.strumento ? ' <span style="color:var(--text2);font-size:0.8rem">· '+esc(s.strumento)+'</span>' : ''}</span>
+    </label>`;
+  }).join('');
+}
+
+function getCheckedAllievi() {
+  return [...document.querySelectorAll('#checklist-allievi input[type=checkbox]:checked')].map(c => c.value);
+}
+
+
+function selectDurata(val) {
+  _durataSelected = val;
+  document.querySelectorAll('#durata-group .pill').forEach(p => {
+    p.classList.toggle('selected', parseInt(p.dataset.val) === val);
+  });
+}
+
+function saveLezione() {
+  const data = document.getElementById('lezione-data').value;
+  const note = document.getElementById('lezione-note').value.trim();
+  const semestre = document.getElementById('lezione-semestre').value;
+  if (!data) { alert('Inserisci la data.'); return; }
+
+  const isCollettiva = _tipoSelected === 'collettiva';
+  let studentId = null;
+  let presenti = [];
+
+  if (isCollettiva) {
+    presenti = getCheckedAllievi();
+    // collettiva doesn't need a studentId — stored as null, presenti array
+    studentId = null;
+  } else {
+    studentId = document.getElementById('lezione-allievo').value;
+    if (!studentId) { alert('Seleziona un allievo.'); return; }
+  }
+
+  const lessons = DB.lessons;
+  const id = document.getElementById('edit-lezione-id').value || uid();
+  const existing = lessons.findIndex(l => l.id === id);
+  const lesson = { id, studentId, presenti, data, tipo: _tipoSelected, durata: _durataSelected, note, semestre };
+  if (existing >= 0) lessons[existing] = lesson; else lessons.push(lesson);
+  DB.lessons = lessons;
+  closeModal('modal-lezione');
+  if (currentScreen === 'home') renderHome();
+  if (currentScreen === 'lezioni') renderLezioni();
+}
+
+// ══════════════════════════════════════════════════════════════
+// NOTA SPESE
+// ══════════════════════════════════════════════════════════════
+function selectNotaSemestre(s) {
+  notaSemestre = s;
+  document.getElementById('nota-tab-s1').classList.toggle('active', s === 's1');
+  document.getElementById('nota-tab-s2').classList.toggle('active', s === 's2');
+  document.getElementById('nota-preview-container').innerHTML = '';
+  document.getElementById('nota-actions').style.display = 'none';
+}
+
+function getLessonsByPeriod(s) {
+  return DB.lessons.filter(l => l.semestre === s).sort((a,b) => a.data.localeCompare(b.data));
+}
+
+function previewNota() {
+  const t = DB.teacher;
+  if (!t) { alert('Prima configura il tuo profilo (⚙ Profilo).'); return; }
+  const anno = document.getElementById('nota-anno').value.trim() || '—';
+  const lessons = getLessonsByPeriod(notaSemestre);
+  if (!lessons.length) {
+    document.getElementById('nota-preview-container').innerHTML = `<div class="alert alert-warn">⚠ Nessuna lezione nel ${notaSemestre === 's1' ? '1°' : '2°'} Periodo.</div>`;
+    document.getElementById('nota-actions').style.display = 'none';
+    return;
+  }
+  const totale = lessons.reduce((s,l) => s + compenso(l.durata), 0);
+  const periodoLabel = notaSemestre === 's1' ? '1° Periodo' : '2° Periodo';
+  // Raggruppa per data
+  const byDate = {};
+  lessons.forEach(l => {
+    if (!byDate[l.data]) byDate[l.data] = { count: 0, durata: 0, comp: 0 };
+    byDate[l.data].count++;
+    byDate[l.data].durata += l.durata;
+    byDate[l.data].comp += compenso(l.durata);
+  });
+  const dateRows = Object.keys(byDate).sort();
+  const rows = dateRows.map((data, i) => {
+    const g = byDate[data];
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${formatDate(data)}</td>
+      <td>${g.count}</td>
+      <td>${g.durata} min</td>
+      <td>€ ${g.comp},00</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('nota-preview-container').innerHTML = `
+    <div class="nota-preview" id="preview-content">
+      <div style="text-align:center; margin-bottom:14px">
+        <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--accent)">Filarmonica Saltriese</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Nota Spese — Compenso Insegnante</div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-top:2px">A.S. ${anno} · ${periodoLabel}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.82rem">
+        <div><b>Insegnante:</b> ${esc(t.nome)}</div>
+        <div><b>Cod. Fiscale:</b> ${esc(t.cf||'—')}</div>
+        <div><b>Nato/a a:</b> ${esc(t.nato||'—')}</div>
+        <div><b>Data di nascita:</b> ${esc(t.dataNascita||'—')}</div>
+        <div style="grid-column:span 2"><b>Residente a:</b> ${esc(t.residenza||'—')}</div>
+        <div><b>Fascia esente:</b> ${t.fasciaEsente ? 'Sì (< € 10.000)' : 'No'}</div>
+        <div><b>Totale lezioni:</b> ${lessons.length}</div>
+      </div>
+      <table>
+        <thead><tr><th>N°</th><th>Data</th><th>Lezioni</th><th>Durata tot.</th><th>Compenso</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr class="total-row"><td colspan="4"><b>TOTALE DOVUTO</b></td><td><b>€ ${totale},00</b></td></tr></tfoot>
+      </table>
+      <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:0.8rem">
+        <div style="border-top:1px solid #ccc;padding-top:8px">Data e Luogo: _______________</div>
+        <div style="border-top:1px solid #ccc;padding-top:8px">Firma insegnante: _______________</div>
+      </div>
+      <div style="margin-top:10px;font-size:0.72rem;color:var(--text2);border-top:1px solid var(--border);padding-top:8px">
+        Documento generato da Registro Lezioni Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude
+      </div>
+    </div>`;
+  document.getElementById('nota-actions').style.display = 'block';
+}
+
+function stampaNota() {
+  const content = document.getElementById('preview-content');
+  if (!content) { alert('Prima genera l\'anteprima.'); return; }
+  const t = DB.teacher;
+  const anno = document.getElementById('nota-anno').value.trim() || 'AS';
+  const periodoLabel = notaSemestre === 's1' ? '1° Periodo' : '2° Periodo';
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8">
+    <title>Nota Spese - ${esc(t?.nome||'')} - ${periodoLabel}</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;600&display=swap');
+      body { font-family: 'DM Sans', sans-serif; color: #1c1a16; background: white; margin: 30px; font-size: 12px; }
+      h1 { font-family: 'Playfair Display', serif; color: #8b1a1a; text-align: center; font-size: 1.4rem; margin: 0; }
+      .sub { text-align:center; color: #666; font-size: 0.85rem; margin: 4px 0 16px; }
+      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; font-size: 11px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+      th { background: #8b1a1a; color: white; padding: 6px 8px; text-align: left; font-size: 11px; }
+      td { padding: 5px 8px; border-bottom: 1px solid #eee; font-size: 11px; }
+      .total-row td { font-weight: 700; background: #fdf6e3; border-top: 2px solid #b8860b; }
+      .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+      .sig-line { border-top: 1px solid #ccc; padding-top: 6px; font-size: 10px; color: #555; }
+      .footer { margin-top: 14px; font-size: 9px; color: #999; border-top: 1px solid #ddd; padding-top: 6px; }
+      @media print { @page { margin: 1.5cm; } }
+    </style></head><body>
+    ${content.innerHTML}
+  </body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 600);
+}
+
+function esportaJSON() {
+  const t = DB.teacher;
+  const anno = document.getElementById('nota-anno').value.trim() || '';
+  const lessons = getLessonsByPeriod(notaSemestre);
+  const totale = lessons.reduce((s,l) => s + compenso(l.durata), 0);
+  const periodoLabel = notaSemestre === 's1' ? '1° Periodo' : '2° Periodo';
+  const data = {
+    scuola: 'Filarmonica Saltriese',
+    annoScolastico: anno,
+    semestre: notaSemestre === 's1' ? '1° Periodo' : '2° Periodo',
+    periodo: periodoLabel,
+    dataGenerazione: new Date().toISOString(),
+    insegnante: {
+      nome: t.nome,
+      codiceFiscale: t.cf || '',
+      natoA: t.nato || '',
+      dataNascita: t.dataNascita || '',
+      residenza: t.residenza || '',
+      fasciaEsente: t.fasciaEsente,
+    },
+    lezioni: lessons.map((l, i) => {
+      const isCollettiva = l.tipo === 'collettiva';
+      const s = DB.students.find(x => x.id === l.studentId);
+      const presentiNomi = isCollettiva
+        ? (l.presenti||[]).map(pid => DB.students.find(x=>x.id===pid)?.nome).filter(Boolean)
+        : [];
+      return {
+        numero: i + 1,
+        data: l.data,
+        tipo: isCollettiva ? 'Lezione Collettiva' : 'Strumento',
+        allievo: isCollettiva ? null : (s?.nome || 'N/D'),
+        strumento: isCollettiva ? null : (s?.strumento || ''),
+        presenti: isCollettiva ? presentiNomi : null,
+        durataMinuti: l.durata,
+        compensoEur: compenso(l.durata),
+        note: l.note || ''
+      };
+    }),
+    totaleLezioni: lessons.length,
+    totaleEur: totale,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `notaspese_${(t.nome||'insegnante').replace(/\s/g,'_')}_${notaSemestre}_${anno.replace('/','_') || 'AS'}.json`;
+  a.click();
+}
+
+// ══════════════════════════════════════════════════════════════
+// BACKUP
+// ══════════════════════════════════════════════════════════════
+function esportaBackup() {
+  const data = {
+    _version: 1,
+    _app: 'FilarmonicaSaltriese',
+    _date: new Date().toISOString(),
+    teacher: DB.teacher,
+    students: DB.students,
+    lessons: DB.lessons,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_registro_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importaBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data._app === 'FilarmonicaSaltriese' && !data.teacher) { alert('File non valido.'); return; }
+      if (!confirm(`Importare backup del ${data._date?.slice(0,10)||'?'}? I dati attuali saranno sovrascritti.`)) return;
+      if (data.teacher) DB.teacher = data.teacher;
+      if (data.students) DB.students = data.students;
+      if (data.lessons) DB.lessons = data.lessons;
+      alert('✅ Backup importato!');
+      init();
+    } catch { alert('Errore nel file di backup.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetDati() {
+  if (!confirm('⚠ Eliminare TUTTI i dati (allievi, lezioni, profilo)? Questa operazione è irreversibile.')) return;
+  if (!confirm('Conferma definitiva: eliminare tutto?')) return;
+  localStorage.clear();
+  init();
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.add('hidden'); });
+});
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+function init() {
+  initSetupFascia();
+  const t = DB.teacher;
+  if (!t) {
+    document.getElementById('bottomNav').style.display = 'none';
+    showScreen('setup', true);
+  } else {
+    document.getElementById('bottomNav').style.display = 'flex';
+    updateHeaderName();
+    showScreen('home');
+  }
+  // Pre-fill nota anno
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const annoInizio = m >= 9 ? y : y - 1;
+  document.getElementById('nota-anno').value = `${annoInizio}/${annoInizio+1}`;
+  // Auto periodo nota
+  notaSemestre = (m >= 9 || m <= 1) ? 's1' : 's2';
+  selectNotaSemestre(notaSemestre);
+}
+
+init();
+</script>
+</body>
+</html>
