@@ -950,15 +950,79 @@ if (sessionStorage.getItem('fs_auth') === '1') {
 
 <script>
 // ══════════════════════════════════════════════════════════════
-// DATA LAYER
+// DATA LAYER — IndexedDB con cache in memoria
 // ══════════════════════════════════════════════════════════════
+const IDB_NAME = 'filarmonica-saltriese';
+const IDB_VERSION = 1;
+const IDB_STORE = 'kv';
+
+let _idb = null;
+// Cache in memoria — l'app legge sempre da qui, IndexedDB è la persistenza
+let _cache = { teacher: null, students: [], lessons: [] };
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (_idb) { resolve(_idb); return; }
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded = e => {
+      e.target.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = e => { _idb = e.target.result; resolve(_idb); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function idbGet(key) {
+  return idbOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result ?? null);
+    req.onerror = e => reject(e.target.error);
+  }));
+}
+
+function idbSet(key, value) {
+  return idbOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    const req = tx.objectStore(IDB_STORE).put(value, key);
+    req.onsuccess = () => resolve();
+    req.onerror = e => reject(e.target.error);
+  }));
+}
+
+function idbClear() {
+  return idbOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    const req = tx.objectStore(IDB_STORE).clear();
+    req.onsuccess = () => resolve();
+    req.onerror = e => reject(e.target.error);
+  }));
+}
+
+// Carica tutto da IndexedDB nella cache all'avvio
+async function loadFromIDB() {
+  try {
+    const [teacher, students, lessons] = await Promise.all([
+      idbGet('fs_teacher'),
+      idbGet('fs_students'),
+      idbGet('fs_lessons'),
+    ]);
+    _cache.teacher   = teacher  ?? null;
+    _cache.students  = students ?? [];
+    _cache.lessons   = lessons  ?? [];
+  } catch(e) {
+    console.warn('IndexedDB non disponibile, uso memoria temporanea:', e);
+  }
+}
+
+// Interfaccia sincrona — legge/scrive la cache, persiste in background
 const DB = {
-  get teacher() { return JSON.parse(localStorage.getItem('fs_teacher') || 'null'); },
-  set teacher(v) { localStorage.setItem('fs_teacher', JSON.stringify(v)); },
-  get students() { return JSON.parse(localStorage.getItem('fs_students') || '[]'); },
-  set students(v) { localStorage.setItem('fs_students', JSON.stringify(v)); },
-  get lessons() { return JSON.parse(localStorage.getItem('fs_lessons') || '[]'); },
-  set lessons(v) { localStorage.setItem('fs_lessons', JSON.stringify(v)); },
+  get teacher()  { return _cache.teacher; },
+  set teacher(v) { _cache.teacher = v;   idbSet('fs_teacher', v).catch(console.warn); },
+  get students() { return _cache.students; },
+  set students(v){ _cache.students = v;  idbSet('fs_students', v).catch(console.warn); },
+  get lessons()  { return _cache.lessons; },
+  set lessons(v) { _cache.lessons = v;   idbSet('fs_lessons', v).catch(console.warn); },
 };
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -1594,19 +1658,19 @@ function esportaJSON() {
       residenza: t.residenza || '',
       fasciaEsente: t.fasciaEsente,
     },
+    allievi: DB.students.map(s => ({
+      id: s.id,
+      nome: s.nome,
+      strumento: s.strumento || ''
+    })),
     lezioni: lessons.map((l, i) => {
       const isCollettiva = l.tipo === 'collettiva';
-      const s = DB.students.find(x => x.id === l.studentId);
-      const presentiNomi = isCollettiva
-        ? (l.presenti||[]).map(pid => DB.students.find(x=>x.id===pid)?.nome).filter(Boolean)
-        : [];
       return {
         numero: i + 1,
         data: l.data,
         tipo: isCollettiva ? 'Lezione Collettiva' : 'Strumento',
-        allievo: isCollettiva ? null : (s?.nome || 'N/D'),
-        strumento: isCollettiva ? null : (s?.strumento || ''),
-        presenti: isCollettiva ? presentiNomi : null,
+        allievoId: isCollettiva ? null : (l.studentId || null),
+        presenti: isCollettiva ? (l.presenti || []) : null,
         durataMinuti: l.durata,
         compensoEur: compenso(l.durata),
         note: l.note || ''
@@ -1664,7 +1728,8 @@ function importaBackup(e) {
 function resetDati() {
   if (!confirm('⚠ Eliminare TUTTI i dati (allievi, lezioni, profilo)? Questa operazione è irreversibile.')) return;
   if (!confirm('Conferma definitiva: eliminare tutto?')) return;
-  localStorage.clear();
+  idbClear().catch(console.warn);
+  _cache = { teacher: null, students: [], lessons: [] };
   init();
 }
 
@@ -1687,7 +1752,8 @@ document.querySelectorAll('.modal-overlay').forEach(o => {
 // ══════════════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════════════
-function init() {
+async function init() {
+  await loadFromIDB();
   initSetupFascia();
   const t = DB.teacher;
   if (!t) {
