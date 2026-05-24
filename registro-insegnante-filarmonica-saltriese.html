@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a1a2e">
-<title>Filarmonica Saltriese · Registro Lezioni</title>
+<title>Registro Insegnante Filarmonica Saltriese</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -597,11 +597,72 @@ datalist { display: none; }
 </head>
 <body>
 
+<!-- ═══════════════════════════════════════════════ LOGIN OVERLAY -->
+<div id="login-overlay" style="
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#8b1a1a 0%,#5a1010 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:Arial,sans-serif;
+">
+  <div style="
+    background:#fff;border-radius:16px;padding:40px 32px;
+    width:min(340px,90vw);text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.3);
+  ">
+    <div style="font-size:2.4rem;margin-bottom:8px">🎼</div>
+    <div style="font-size:1.15rem;font-weight:700;color:#8b1a1a;margin-bottom:4px">Registro Insegnante</div>
+    <div style="font-size:0.85rem;color:#666;margin-bottom:28px">Filarmonica Saltriese</div>
+    <input id="login-pwd" type="password" placeholder="Password di accesso"
+      style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #ddd;
+             border-radius:8px;font-size:1rem;margin-bottom:12px;outline:none"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="login-err" style="color:#c0392b;font-size:0.82rem;min-height:20px;margin-bottom:8px"></div>
+    <button onclick="doLogin()" style="
+      width:100%;padding:13px;background:#8b1a1a;color:#fff;border:none;
+      border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer
+    ">Accedi</button>
+    <div style="margin-top:20px;font-size:0.72rem;color:#bbb">© G. Calabria 2026 · Made with Claude</div>
+  </div>
+</div>
+
+<script>
+// Login — password verificata tramite SHA-256
+async function _hashPwd(pwd) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pwd));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// Hash precalcolato di "Filese1881"
+const _CORRECT_HASH = '708660677cff4da87429061b47f3f31c2b01bee1987fde752909a3f6d8e441a2';
+
+async function doLogin() {
+  const pwd = document.getElementById('login-pwd').value;
+  const hash = await _hashPwd(pwd);
+  if (hash === _CORRECT_HASH) {
+    document.getElementById('login-overlay').style.display = 'none';
+    sessionStorage.setItem('fs_auth', '1');
+  } else {
+    document.getElementById('login-err').textContent = 'Password errata. Riprova.';
+    document.getElementById('login-pwd').value = '';
+    document.getElementById('login-pwd').focus();
+  }
+}
+
+// Se già autenticato in questa sessione, salta il login
+if (sessionStorage.getItem('fs_auth') === '1') {
+  document.getElementById('login-overlay').style.display = 'none';
+} else {
+  // Focus automatico sul campo password
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('login-pwd').focus();
+  });
+}
+</script>
+
 <!-- ═══════════════════════════════════════════════ HEADER -->
 <header class="app-header">
   <div class="header-inner">
     <div>
-      <div class="header-title">🎼 Registro Lezioni</div>
+      <div class="header-title">🎼 Registro Insegnante</div>
       <div class="header-sub" id="headerSub">Filarmonica Saltriese</div>
     </div>
     <button class="header-btn" onclick="showScreen('impostazioni')">⚙ Profilo</button>
@@ -634,7 +695,7 @@ datalist { display: none; }
 <div class="screen active" id="screen-setup">
   <div class="setup-hero">
     <div class="setup-logo">🎺</div>
-    <div class="setup-title">Filarmonica Saltriese</div>
+    <div class="setup-title">Registro Insegnante<br><span style="font-size:0.85em;font-weight:400">Filarmonica Saltriese</span></div>
     <div class="setup-sub">Registro lezioni — primo accesso<br>Inserisci i tuoi dati come insegnante</div>
   </div>
   <div class="card">
@@ -977,6 +1038,7 @@ function saveSetup() {
   if (_setupFascia === null) { alert('Indica la tua fascia esente.'); return; }
   DB.teacher = { nome, cf, nato, dataNascita, residenza, fasciaEsente: _setupFascia === 'si' };
   updateHeaderName();
+  document.getElementById('bottomNav').style.display = 'flex';
   showScreen('home');
 }
 
@@ -1214,7 +1276,7 @@ function stampaRegistro() {
       <thead><tr><th>N°</th><th>Data</th><th>Allievo/i</th><th>Tipo</th><th>Durata</th><th>Note</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="footer">Registro Lezioni Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude</div>
+    <div class="footer">Registro Insegnante Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude</div>
   </body></html>`);
   win.document.close();
   win.focus();
@@ -1451,7 +1513,7 @@ function previewNota() {
   document.getElementById('nota-preview-container').innerHTML = `
     <div class="nota-preview" id="preview-content">
       <div style="text-align:center; margin-bottom:14px">
-        <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--accent)">Filarmonica Saltriese</div>
+        <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--accent)">Registro Insegnante · Filarmonica Saltriese</div>
         <div style="font-size:0.85rem;color:var(--text2)">Nota Spese — Compenso Insegnante</div>
         <div style="font-size:0.8rem;color:var(--text2);margin-top:2px">A.S. ${anno} · ${periodoLabel}</div>
       </div>
@@ -1474,7 +1536,7 @@ function previewNota() {
         <div style="border-top:1px solid #ccc;padding-top:8px">Firma insegnante: _______________</div>
       </div>
       <div style="margin-top:10px;font-size:0.72rem;color:var(--text2);border-top:1px solid var(--border);padding-top:8px">
-        Documento generato da Registro Lezioni Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude
+        Documento generato da Registro Insegnante Filarmonica Saltriese · ${new Date().toLocaleDateString('it')} · © G. Calabria 2026 · Made with Claude
       </div>
     </div>`;
   document.getElementById('nota-actions').style.display = 'block';
